@@ -86,8 +86,8 @@ class GradientOptimizer implements LinearOptimizer {
         collectLearningData: collectLearningData,
       );
 
-      coefficientsDiff = (newCoefficients - coefficients).norm();
-      coefficients = newCoefficients;
+      coefficientsDiff = newCoefficients.differenceNorm(coefficients);
+      coefficients = newCoefficients.toMatrix();
     }
 
     return coefficients;
@@ -95,7 +95,7 @@ class GradientOptimizer implements LinearOptimizer {
 
   /// [coefficients] columns of coefficients (each label columns has its own
   /// dedicated column of coefficients)
-  Matrix _generateCoefficients(
+  MutableMatrix _generateCoefficients(
     Matrix coefficients,
     double learningRate, {
     bool isMinimization = true,
@@ -124,7 +124,7 @@ class GradientOptimizer implements LinearOptimizer {
   /// has its own dedicated column of coefficients)
   ///
   /// [labels] columns of labels
-  Matrix _makeGradientStep(
+  MutableMatrix _makeGradientStep(
     Matrix coefficients,
     Matrix points,
     Matrix labels,
@@ -143,22 +143,13 @@ class GradientOptimizer implements LinearOptimizer {
       coefficients,
       labels,
     );
-    final regularizedCoefficients = _regularize(
-      learningRate,
-      _lambda,
-      coefficients,
-    );
-
-    return isMinimization
-        ? regularizedCoefficients - gradient * learningRate
-        : regularizedCoefficients + gradient * learningRate;
-  }
-
-  Matrix _regularize(double learningRate, double lambda, Matrix coefficients) {
-    if (lambda == 0) {
-      return coefficients;
+    final updatedCoefficients = coefficients.toMutable();
+    if (_lambda != 0) {
+      updatedCoefficients.scale(1 - 2 * learningRate * _lambda);
     }
 
-    return coefficients * (1 - 2 * learningRate * lambda);
+    final gradientFactor = isMinimization ? -learningRate : learningRate;
+
+    return updatedCoefficients.addScaled(gradient, gradientFactor);
   }
 }

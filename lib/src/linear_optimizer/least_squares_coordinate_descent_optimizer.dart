@@ -10,7 +10,8 @@ Vector _createNormalizer(Matrix features, DType dtype, bool isNormalized) {
     return Vector.filled(features.columnCount, 1.0, dtype: dtype);
   }
 
-  final normalizer = Vector.zero(features.columnCount, dtype: dtype).toMutable();
+  final normalizer =
+      Vector.zero(features.columnCount, dtype: dtype).toMutable();
 
   for (final row in features.rows) {
     normalizer.add(row * row);
