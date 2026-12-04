@@ -1,5 +1,8 @@
 # Changelog
 
+## 16.18.3
+- Update article links in README.md
+
 ## 16.18.2
 - Correct benchmark timings
 
