@@ -154,6 +154,71 @@ void main() {
     });
 
     group('findKNeighbours method', () {
+      test('should order fractional distances and keep their labels', () {
+        final solver = KnnSolverImpl(
+          Matrix.column([0.75, 0.25, 0.5]),
+          Matrix.column([3, 1, 2]),
+          3,
+          Distance.euclidean,
+          false,
+        );
+
+        final neighbours = solver.findKNeighbours(Matrix.column([0])).single;
+
+        expect(neighbours.map((n) => n.distance), [0.25, 0.5, 0.75]);
+        expect(neighbours.map((n) => n.label.first), [1, 2, 3]);
+      });
+
+      test('should keep nearer neighbours when inserting later rows', () {
+        final solver = KnnSolverImpl(
+          Matrix.column([1, 8, 12, 4, 6, 5]),
+          Matrix.column([10, 80, 120, 40, 60, 50]),
+          3,
+          Distance.euclidean,
+          true,
+        );
+
+        final neighbours = solver.findKNeighbours(Matrix.column([0])).single;
+
+        expect(neighbours.map((n) => n.label.first), [10, 40, 50]);
+        expect(neighbours.map((n) => n.distance), [0.2, 0.8, 1.0]);
+      });
+
+      test('should use Manhattan distance for rows after the first k', () {
+        final solver = KnnSolverImpl(
+          Matrix.fromList([
+            [3, 0],
+            [2, 2],
+          ]),
+          Matrix.column([10, 20]),
+          1,
+          Distance.manhattan,
+          false,
+        );
+
+        final query = Matrix.fromList([
+          [0, 0]
+        ]);
+        final nearest = solver.findKNeighbours(query).single.single;
+
+        expect(nearest.label.first, 10);
+        expect(nearest.distance, 3);
+      });
+
+      test('should preserve zero distances when all k matches are exact', () {
+        final solver = KnnSolverImpl(
+          Matrix.column([0, 0, 5]),
+          Matrix.column([10, 20, 30]),
+          2,
+          Distance.euclidean,
+          true,
+        );
+
+        final neighbours = solver.findKNeighbours(Matrix.column([0])).single;
+
+        expect(neighbours.map((n) => n.distance), [0, 0]);
+      });
+
       test(
           'should throw an exception if the number of provided test feature '
           'matrix columns is less than the number of columns of train  feature '

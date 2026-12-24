@@ -38,6 +38,37 @@ void main() {
     final classLabelPrefix = 'Awesome class';
     final k = 3;
 
+    test('should predict using the three nearest training rows', () {
+      final data = DataFrame(
+        [
+          [1, 1],
+          [8, 0],
+          [12, 0],
+          [4, 1],
+          [6, 0],
+          [5, 0],
+        ],
+        headerExists: false,
+        header: ['x', targetName],
+      );
+      final classifier = KnnClassifier(
+        data,
+        targetName,
+        3,
+        kernel: KernelType.gaussian,
+        distance: Distance.euclidean,
+      );
+      final query = DataFrame(
+        [
+          [0]
+        ],
+        headerExists: false,
+        header: ['x'],
+      );
+
+      expect(classifier.predict(query).toMatrix().first.first, 1);
+    });
+
     group('toJson', () {
       test('should return json-encoded classifier', () {
         final classifier = KnnClassifier(

@@ -95,18 +95,19 @@ class KnnSolverImpl with SerializableMixin implements KnnSolver {
     final restNeighbours = allNeighbours.skip(k);
 
     return features.rows.map((observation) {
-      final sortedKNeighbors = firstKNeighbours
-          .map((pair) => Neighbour(
-              pair.first.distanceTo(observation, distance: distanceType),
-              pair.last))
-          .toList(growable: false)
-        ..sort((pair1, pair2) => (pair1.distance - pair2.distance) ~/ 1);
+      Neighbour<Vector> toNeighbour(List<Vector> pair) => Neighbour(
+            pair.first.distanceTo(observation, distance: distanceType),
+            pair.last,
+          );
+
+      final sortedKNeighbors =
+          firstKNeighbours.map(toNeighbour).toList(growable: false)
+            ..sort((a, b) => a.distance.compareTo(b.distance));
 
       restNeighbours.forEach((pair) {
-        final newKNeighbour =
-            Neighbour(observation.distanceTo(pair.first), pair.last);
-        final newNeighbourIdx =
-            _findNewNeighbourIdx(newKNeighbour.distance, sortedKNeighbors);
+        final newKNeighbour = toNeighbour(pair);
+        final newNeighbourIdx = sortedKNeighbors.indexWhere(
+            (neighbour) => newKNeighbour.distance < neighbour.distance);
         if (newNeighbourIdx != -1) {
           sortedKNeighbors.setRange(
               newNeighbourIdx + 1, k, sortedKNeighbors, newNeighbourIdx);
@@ -114,26 +115,13 @@ class KnnSolverImpl with SerializableMixin implements KnnSolver {
         }
       });
 
-      if (standardize && sortedKNeighbors.isNotEmpty) {
-        final distanceOfLast = sortedKNeighbors.last.distance;
+      final distanceOfLast = sortedKNeighbors.last.distance;
+      if (standardize && distanceOfLast != 0) {
         return sortedKNeighbors.map((neighbour) =>
             Neighbour(neighbour.distance / distanceOfLast, neighbour.label));
       }
 
       return sortedKNeighbors;
     });
-  }
-
-  int _findNewNeighbourIdx(
-      double newNeighbourDist, List<Neighbour<Vector>> sortedNeighbors) {
-    var i = -1;
-
-    for (final neighbour in sortedNeighbors) {
-      if (newNeighbourDist < neighbour.distance) {
-        return ++i;
-      }
-    }
-
-    return i;
   }
 }
