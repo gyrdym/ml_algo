@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.18.4
+- `KnnClassifier`, `KnnRegressor`:
+  - fixed nearest neighbour selection for the specified distance metric
+  - fixed division by zero when all selected neighbours are exact matches
+
 ## 16.18.3
 - Update article links in README.md
 
