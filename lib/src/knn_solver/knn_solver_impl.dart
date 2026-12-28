@@ -100,9 +100,10 @@ class KnnSolverImpl with SerializableMixin implements KnnSolver {
             pair.last,
           );
 
-      final sortedKNeighbors =
-          firstKNeighbours.map(toNeighbour).toList(growable: false)
-            ..sort((a, b) => a.distance.compareTo(b.distance));
+      final sortedKNeighbors = firstKNeighbours
+          .map(toNeighbour)
+          .toList(growable: false)
+        ..sort((a, b) => a.distance.compareTo(b.distance));
 
       restNeighbours.forEach((pair) {
         final newKNeighbour = toNeighbour(pair);
