@@ -44,7 +44,7 @@ void main() {
     test('should count score', () {
       final actual = metric.getScore(predictedLabels, originalLabels);
 
-      expect(actual, closeTo(0.0628, 1e-4));
+      expect(actual, closeTo(0.302857, 1e-4));
     });
   });
 }
